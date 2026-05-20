@@ -1,24 +1,18 @@
 from django.urls import path, include
-from rest_framework.decorators import api_view, permission_classes
-from rest_framework.response import Response
-from rest_framework.permissions import AllowAny
+from django.http import JsonResponse
 
-@api_view(['GET'])
-@permission_classes([AllowAny])
 def root_index(request):
     """Root API endpoint"""
-    return Response({
+    return JsonResponse({
         'message': 'Medical College Inventory API',
         'health': '/health',
         'apiBase': '/api',
         'docsHint': 'Use /api/* endpoints for app features',
     })
 
-@api_view(['GET'])
-@permission_classes([AllowAny])
 def api_index(request):
     """API index"""
-    return Response({
+    return JsonResponse({
         'message': 'API is running',
         'endpoints': {
             'auth': '/api/auth',
@@ -34,11 +28,9 @@ def api_index(request):
         }
     })
 
-@api_view(['GET'])
-@permission_classes([AllowAny])
 def health_check(request):
     """Health check endpoint"""
-    return Response({'status': 'healthy'})
+    return JsonResponse({'status': 'healthy'})
 
 urlpatterns = [
     path('', root_index, name='root'),

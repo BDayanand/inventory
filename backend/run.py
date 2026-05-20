@@ -6,6 +6,7 @@ For production, use: gunicorn config.wsgi
 import os
 import sys
 import django
+import subprocess
 from django.core.management import execute_from_command_line
 from django.conf import settings
 
@@ -23,7 +24,7 @@ if __name__ == "__main__":
         print(f"Migration error (continuing anyway): {e}")
     
     # Get configuration
-    debug_mode = os.getenv('DEBUG', 'True') == 'True'
+    debug_mode = os.getenv('DEBUG', 'False') == 'True'
     port = int(os.getenv('PORT', 5001))
     host = '0.0.0.0'
     
@@ -35,7 +36,8 @@ if __name__ == "__main__":
         # Use Django development server
         execute_from_command_line(['manage.py', 'runserver', f'{host}:{port}'])
     else:
-        # For production, use gunicorn
-        print("\nFor production, run: gunicorn config.wsgi")
-        print("Using development server for now...")
-        execute_from_command_line(['manage.py', 'runserver', f'{host}:{port}'])
+        # For production, use gunicorn so Render runs the WSGI app
+        os.execvp(
+            'gunicorn',
+            ['gunicorn', 'config.wsgi:application', '-b', f'{host}:{port}']
+        )
